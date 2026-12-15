@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "UserGameEntry": {
+      "title": "UserGameEntry",
+      "description": "A game tracked in a user's physical or digital library across post-1995 consoles, including ratings, release metadata, casing color, and collected achievement IDs.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "catalogId": {
+          "type": "string",
+          "description": "Catalog or external source identifier for the game."
+        },
+        "title": {
+          "type": "string",
+          "description": "Official title of the game."
+        },
+        "consoleId": {
+          "type": "string",
+          "description": "Identifier of the console or handheld platform."
+        },
+        "consoleName": {
+          "type": "string",
+          "description": "Display name of the console or handheld platform."
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["DISC", "CARTRIDGE", "UMD", "DIGITAL"],
+          "description": "Physical or digital media format."
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Official release date string."
+        },
+        "description": {
+          "type": "string",
+          "description": "Official game description or synopsis."
+        },
+        "coverArtUrl": {
+          "type": "string",
+          "description": "Optional cover artwork URL."
+        },
+        "spineColorHex": {
+          "type": "string",
+          "description": "Hex color used for the 3D spine and casing accent."
+        },
+        "steamRatingPercent": {
+          "type": "integer",
+          "description": "Steam positive review percentage (0-100) or -1 if unavailable."
+        },
+        "metacriticScore": {
+          "type": "integer",
+          "description": "Metacritic Metascore (0-100) or -1 if unavailable."
+        },
+        "openCriticScore": {
+          "type": "integer",
+          "description": "OpenCritic Top Critic Average (0-100) or -1 if unavailable."
+        },
+        "ownershipStatus": {
+          "type": "string",
+          "enum": ["OWNED", "WISHLIST", "DIGITAL"],
+          "description": "Collection ownership state."
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["SEALED", "MINT", "CIB", "LOOSE"],
+          "description": "Physical case and media condition."
+        },
+        "personalNotes": {
+          "type": "string",
+          "description": "User's personal notes for this copy."
+        },
+        "unlockedAchievementIds": {
+          "type": "array",
+          "description": "List of collected achievement IDs for this game (max 250)."
+        },
+        "totalAchievementsCount": {
+          "type": "integer",
+          "description": "Total number of collectible achievements known for this game."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": [
+        "userId",
+        "catalogId",
+        "title",
+        "consoleId",
+        "consoleName",
+        "mediaType",
+        "releaseDate",
+        "description",
+        "coverArtUrl",
+        "spineColorHex",
+        "steamRatingPercent",
+        "metacriticScore",
+        "openCriticScore",
+        "ownershipStatus",
+        "condition",
+        "personalNotes",
+        "unlockedAchievementIds",
+        "totalAchievementsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomAchievement": {
+      "title": "CustomAchievement",
+      "description": "User-added or fetched achievement/trophy tracked under a user's game entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "gameId": {
+          "type": "string",
+          "description": "Parent game document ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Achievement or trophy title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Unlock requirement description."
+        },
+        "points": {
+          "type": "integer",
+          "description": "Gamerscore or point value (0-1000)."
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["BRONZE", "SILVER", "GOLD", "PLATINUM", "ACHIEVEMENT"],
+          "description": "Trophy or achievement tier."
+        },
+        "unlocked": {
+          "type": "boolean",
+          "description": "Whether the user has unlocked this achievement."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on mutation."
+        }
+      },
+      "required": [
+        "userId",
+        "gameId",
+        "title",
+        "description",
+        "points",
+        "tier",
+        "unlocked",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/games/{gameId}": {
+      "schema": { "$ref": "#/entities/UserGameEntry" },
+      "description": "Per-user collection of games across post-1995 consoles and handhelds."
+    },
+    "/users/{userId}/games/{gameId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/CustomAchievement" },
+      "description": "Per-game custom or imported achievements tracked by the user."
+    }
+  }
+}

@@ -1,0 +1,142 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserGameEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.catalogId is string && data.catalogId.size() >= 1 && data.catalogId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.consoleId is string && data.consoleId.size() >= 1 && data.consoleId.size() <= 40 &&
+        data.consoleName is string && data.consoleName.size() >= 1 && data.consoleName.size() <= 60 &&
+        data.mediaType in ['DISC', 'CARTRIDGE', 'UMD', 'DIGITAL'] &&
+        data.releaseDate is string && data.releaseDate.size() <= 30 &&
+        data.description is string && data.description.size() <= 2500 &&
+        data.coverArtUrl is string && data.coverArtUrl.size() <= 600 &&
+        data.spineColorHex is string && data.spineColorHex.size() <= 12 &&
+        data.steamRatingPercent is int && data.steamRatingPercent >= -1 && data.steamRatingPercent <= 100 &&
+        data.metacriticScore is int && data.metacriticScore >= -1 && data.metacriticScore <= 100 &&
+        data.openCriticScore is int && data.openCriticScore >= -1 && data.openCriticScore <= 100 &&
+        data.ownershipStatus in ['OWNED', 'WISHLIST', 'DIGITAL'] &&
+        data.condition in ['SEALED', 'MINT', 'CIB', 'LOOSE'] &&
+        data.personalNotes is string && data.personalNotes.size() <= 500 &&
+        data.unlockedAchievementIds is list && data.unlockedAchievementIds.size() <= 250 &&
+        (data.unlockedAchievementIds.size() == 0 || data.unlockedAchievementIds[0] is string) &&
+        data.totalAchievementsCount is int && data.totalAchievementsCount >= 0 && data.totalAchievementsCount <= 500 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomAchievement(data, gameId) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.gameId is string && data.gameId == gameId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.description is string && data.description.size() <= 300 &&
+        data.points is int && data.points >= 0 && data.points <= 1000 &&
+        data.tier in ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'ACHIEVEMENT'] &&
+        data.unlocked is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/games/{gameId} {
+      allow get: if isSignedIn() && isValidId(userId) && isValidId(gameId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidId(gameId) &&
+        request.auth.uid == userId &&
+        incoming().keys().hasAll([
+          'userId', 'catalogId', 'title', 'consoleId', 'consoleName', 'mediaType',
+          'releaseDate', 'description', 'coverArtUrl', 'spineColorHex',
+          'steamRatingPercent', 'metacriticScore', 'openCriticScore',
+          'ownershipStatus', 'condition', 'personalNotes',
+          'unlockedAchievementIds', 'totalAchievementsCount', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'catalogId', 'title', 'consoleId', 'consoleName', 'mediaType',
+          'releaseDate', 'description', 'coverArtUrl', 'spineColorHex',
+          'steamRatingPercent', 'metacriticScore', 'openCriticScore',
+          'ownershipStatus', 'condition', 'personalNotes',
+          'unlockedAchievementIds', 'totalAchievementsCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserGameEntry(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidId(gameId) &&
+        request.auth.uid == userId &&
+        incoming().userId == existing().userId &&
+        incoming().catalogId == existing().catalogId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidUserGameEntry(incoming()) && (
+          // Action 1: Toggle collected achievements progress
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'unlockedAchievementIds', 'totalAchievementsCount', 'updatedAt'
+          ]) ||
+          // Action 2: Update ownership, condition, notes, or refreshed metadata
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'ownershipStatus', 'condition', 'personalNotes',
+            'steamRatingPercent', 'metacriticScore', 'openCriticScore',
+            'description', 'coverArtUrl', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isValidId(userId) && isValidId(gameId) && request.auth.uid == userId;
+
+      match /achievements/{achievementId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(gameId) && isValidId(achievementId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(gameId) && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(gameId) &&
+          isValidId(achievementId) &&
+          request.auth.uid == userId &&
+          incoming().keys().hasAll([
+            'userId', 'gameId', 'title', 'description', 'points', 'tier', 'unlocked', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'gameId', 'title', 'description', 'points', 'tier', 'unlocked', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCustomAchievement(incoming(), gameId);
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(gameId) &&
+          isValidId(achievementId) &&
+          request.auth.uid == userId &&
+          incoming().userId == existing().userId &&
+          incoming().gameId == existing().gameId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidCustomAchievement(incoming(), gameId) && (
+            // Action 1: Toggle unlock state
+            incoming().diff(existing()).affectedKeys().hasOnly(['unlocked', 'updatedAt']) ||
+            // Action 2: Edit achievement details
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'points', 'tier', 'updatedAt'])
+          );
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(gameId) && isValidId(achievementId) && request.auth.uid == userId;
+      }
+    }
+  }
+}

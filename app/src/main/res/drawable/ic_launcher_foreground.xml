@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Optical Disc protruding right from 3D Game Case (strictly inside 66dp safe zone 21..87) -->
+    <path
+        android:fillColor="#FF38BDF8"
+        android:pathData="M62,32 A22,22 0 1,1 62,76 A22,22 0 1,1 62,32 Z M62,48 A6,6 0 1,0 62,60 A6,6 0 1,0 62,48 Z" />
+    <!-- Specular sheen on disc -->
+    <path
+        android:fillColor="#FFBAE6FD"
+        android:pathData="M64,34 A20,20 0 0,1 80,46 L68,51 A7,7 0 0,0 62,46 Z" />
+    <!-- 3D Game Case Spine (Left edge) -->
+    <path
+        android:fillColor="#FF1D4ED8"
+        android:pathData="M26,28 L33,25 L33,83 L26,80 Z" />
+    <!-- 3D Game Case Front Cover -->
+    <path
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M33,25 L63,25 C65.2,25 67,26.8 67,29 L67,79 C67,81.2 65.2,83 63,83 L33,83 Z" />
+    <!-- Top console header bar on case -->
+    <path
+        android:fillColor="#FF0EA5E9"
+        android:pathData="M33,25 L63,25 C65.2,25 67,26.8 67,29 L67,33 L33,33 Z" />
+    <!-- Inner cover emblem diamond / controller motif -->
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M43,46 L57,46 C59.8,46 62,48.2 62,51 L62,63 C62,65.8 59.8,68 57,68 L43,68 C40.2,68 38,65.8 38,63 L38,51 C38,48.2 40.2,46 43,46 Z" />
+    <path
+        android:fillColor="#FF38BDF8"
+        android:pathData="M45,53 L47,53 L47,56 L50,56 L50,58 L47,58 L47,61 L45,61 L45,58 L42,58 L42,56 L45,56 Z" />
+    <path
+        android:fillColor="#FFF43F5E"
+        android:pathData="M56,54 A2,2 0 1,1 56,58 A2,2 0 1,1 56,54 Z" />
+    <path
+        android:fillColor="#FF34D399"
+        android:pathData="M53,58 A2,2 0 1,1 53,62 A2,2 0 1,1 53,58 Z" />
+</vector>

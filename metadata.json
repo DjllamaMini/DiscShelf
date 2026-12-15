@@ -1,0 +1,6 @@
+{
+  "name": "DiscShelf",
+  "description": "3D game collection and achievement tracker across post-1995 consoles and handhelds with Steam, Metacritic, and OpenCritic ratings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
